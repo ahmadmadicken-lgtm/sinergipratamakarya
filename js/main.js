@@ -158,3 +158,13 @@
     io.observe(video);
   }
 })();
+
+/* Animasi kartu tangki hanya berjalan saat terlihat */
+(function () {
+  var card = document.querySelector('.tank-card');
+  if (!card) return;
+  if (!('IntersectionObserver' in window)) { card.classList.add('live'); return; }
+  new IntersectionObserver(function (e) {
+    card.classList.toggle('live', e[0].isIntersecting);
+  }).observe(card);
+})();
