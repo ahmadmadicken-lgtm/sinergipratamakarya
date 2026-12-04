@@ -142,20 +142,28 @@
   });
 
   /* ---- Video: putar otomatis saat terlihat, jeda saat keluar ---- */
-  var video = $('#video-pengiriman');
-  if (video && 'IntersectionObserver' in window) {
+  var videos = Array.prototype.slice.call(document.querySelectorAll('.video-wrap video'));
+  if (videos.length && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
+        var v = en.target;
         if (en.isIntersecting) {
-          video.preload = 'auto';
-          var p = video.play();
+          v.preload = 'auto';
+          var p = v.play();
           if (p && p.catch) p.catch(function () {});
         } else {
-          video.pause();
+          v.pause();
         }
       });
     }, { threshold: 0.4 });
-    io.observe(video);
+    videos.forEach(function (v) {
+      io.observe(v);
+      // Hanya satu video yang boleh bersuara: bisukan yang lain
+      v.addEventListener('volumechange', function () {
+        if (v.muted) return;
+        videos.forEach(function (o) { if (o !== v) o.muted = true; });
+      });
+    });
   }
 })();
 
